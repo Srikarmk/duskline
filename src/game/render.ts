@@ -599,6 +599,50 @@ const disp = (px: number, weight = 800) => `${weight} ${Math.round(px)}px ${face
 /** Rajdhani: labels. 11px is the floor for anything a player has to read. */
 const ui = (px: number, weight = 600) => `${weight} ${Math.round(Math.max(11, px))}px ${faces().body}`;
 
+/**
+ * True on a phone or tablet, where the touch pads are on screen.
+ *
+ * Same test GameCanvas uses to decide whether to mount them, so the two can
+ * never disagree. The keyboard hints are noise there, and the pads own the
+ * bottom corners, so the nitro bar and the minimap have to move out of them.
+ */
+let coarse: boolean | null = null;
+export function touchLayout(): boolean {
+  coarse ??= typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+  return coarse;
+}
+
+/**
+ * The safe-area insets, in CSS px.
+ *
+ * The page is `viewport-fit: cover`, so on a notched phone held sideways the
+ * notch sits over the left 47 px — exactly where the speedometer is. CSS can
+ * read `env()` and a canvas cannot, so a hidden probe carries the values
+ * across. Measured on first use and again on resize, never per frame: reading
+ * computed style every frame can force a style recalculation.
+ */
+const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
+let insets: typeof NO_INSETS | null = null;
+export function safeInsets(): typeof NO_INSETS {
+  if (typeof document === "undefined") return NO_INSETS;
+  if (!insets) {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;"
+      + "padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+    document.body.appendChild(probe);
+    const read = () => {
+      const st = getComputedStyle(probe);
+      insets = {
+        top: parseFloat(st.paddingTop) || 0, right: parseFloat(st.paddingRight) || 0,
+        bottom: parseFloat(st.paddingBottom) || 0, left: parseFloat(st.paddingLeft) || 0,
+      };
+    };
+    read();
+    window.addEventListener("resize", read);
+  }
+  return insets ?? NO_INSETS;
+}
+
 function panel(
   ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number,
   accent = "#c084fc"
@@ -731,9 +775,12 @@ export function drawHud(
   // which is also the answer to "why won't it fire again".
   if (!hud.replay) {
     const cells = NITRO_MAX_CHARGES;
-    const gap = 5, cellW = 82, bh = 18;
+    // narrower on a phone: held sideways, the full width ran into the NOS pad
+    const gap = 5, cellW = touchLayout() ? 60 : 82, bh = 18;
     const bw = cells * cellW + (cells - 1) * gap;
-    const bx = Math.round(vw / 2 - bw / 2), by = vh - 46;
+    // On an upright phone the pads span the whole bottom edge between them,
+    // so the bar sits just above them instead of underneath.
+    const bx = Math.round(vw / 2 - bw / 2), by = touchLayout() && vh > vw ? vh - 236 : vh - 46;
     panel(ctx, bx - 8, by - 6, bw + 16, 46);
 
     const charges = hud.nitroCharges;
@@ -782,7 +829,7 @@ export function drawHud(
     // Not "DRIFT TO CHARGE": drifting gives an INSTANT exit boost
     // (driftBoostT), it does not bank a nitro charge. Charges come back on a
     // ~14 s timer and from cans, so "CHARGING" is what is actually happening.
-    const label = burning ? "BOOSTING" : charges > 0 ? "[SPACE] NITRO" : "CHARGING…";
+    const label = burning ? "BOOSTING" : charges > 0 ? (touchLayout() ? "NOS READY" : "[SPACE] NITRO") : "CHARGING…";
     ctx.fillStyle = burning ? "#fbbf24" : charges > 0 ? "#a7f3d0" : "#a7a1c6";
     ctx.font = ui(12, 700);
     ctx.textAlign = "center";
@@ -875,7 +922,8 @@ export function drawHud(
   // --- control hints (bottom-left, above nitro) ---
   // These sat in dim grey straight on the 3D frame, which over a sunset sky or
   // a bright road made them close to invisible. Now on a backing strip.
-  if (hud.cameraName) {
+  // Not on a phone: it has no C, M or ESC keys, and the strip sat under the pads.
+  if (hud.cameraName && !touchLayout()) {
     const hint = `[C] ${hud.cameraName}    [M] SOUND ${hud.soundMuted ? "OFF" : "ON"}    [ESC] ${hud.replay ? "EXIT REPLAY" : "PAUSE"}`;
     ctx.font = ui(13, 600);
     ctx.textAlign = "left";

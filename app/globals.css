@@ -2200,6 +2200,24 @@ main {
   border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(10, 10, 16, 0.5);
   color: #fff; font: inherit; font-size: 0.7rem; letter-spacing: 0.1em;
 }
+/* An upright phone is too narrow for three pedals in a row beside two steering
+   pads: on a 390 px screen NOS landed on top of steer-right. The pedals fold
+   into two columns, NOS over the brake and GO in the corner, and the pause
+   button leaves the top centre (the speed and lap panels meet there) for the
+   left edge, under the speed panel and its weather chip. */
+@media (orientation: portrait) {
+  .touch-right {
+    display: grid; grid-template-columns: auto auto; gap: 0.75rem;
+    grid-template-areas: "nos ." "brake gas"; align-items: end; justify-items: center;
+  }
+  .tpad.nos { grid-area: nos; }
+  .tpad.brake { grid-area: brake; }
+  .tpad.gas { grid-area: gas; }
+  .touch-pause {
+    top: calc(7.5rem + env(safe-area-inset-top)); left: calc(1rem + env(safe-area-inset-left));
+    transform: none;
+  }
+}
 @media (pointer: fine) { html, body { overscroll-behavior: none; } }
 .game-stage { touch-action: none; user-select: none; -webkit-user-select: none; }
 

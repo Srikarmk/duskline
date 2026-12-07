@@ -1,8 +1,15 @@
 # Duskline — what's left before this is public
 
-Updated 2026-10-22. Ordered by whether it *blocks* a public launch. The owner
+Updated 2026-12-07. Ordered by whether it *blocks* a public launch. The owner
 checklist at the bottom is the short version: everything still open needs an
 account or a device, not a code change.
+
+**Where it stands on 2026-12-07:** the shared board is live and has been used
+by real players since 2026-11-02 (`/api/scores` → `"global": true`, guests up
+to RACER 35), so the score path to Supabase is proven. One blocker remains: a
+frame rate measured on a real phone and laptop. Crash reports (Sentry) are
+strongly advised before any traffic spike. Launch material and the order to
+post it in live outside the repo.
 
 Legend: **[BLOCKER]** must be done first · **[SHIP-SOON]** days after launch is
 fine · **[LATER]** real work, not urgent · **[DONE]** cleared, kept for the record.
@@ -31,9 +38,9 @@ that, because acting on a wrong list wastes as much time as having no list.
 
 ## 1. Blockers
 
-### [BLOCKER] Connect a KV store, or accept a device-only board
-**This is now the only thing on the list that cannot be done from inside the
-repository** — it needs credentials on the Vercel project.
+### [DONE] Connect a KV store, or accept a device-only board
+Done 2026-10-23 with Supabase (owner checklist, step 1), and in real use since
+2026-11-02. The text below is the original item, kept for the record.
 
 `.env.example` documents exactly what to set. The board works the moment
 `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or the `UPSTASH_REDIS_REST_*` pair)

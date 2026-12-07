@@ -359,20 +359,15 @@ export default function HomeScreen({ lastResult, onStart, onResumeSeason, onAban
             {authBusy ? "SIGNING IN…" : "CONTINUE AS GUEST"}
             <span>you get the next racer number — nothing to fill in</span>
           </button>
-          <button
-            type="button"
-            className="gate-btn"
-            disabled={authBusy || !googleConfigured}
-            onClick={asGoogle}
-            title={googleConfigured ? undefined : "Google sign-in is not configured for this deployment"}
-          >
-            CONNECT WITH GOOGLE
-            <span>
-              {googleConfigured
-                ? "your name follows you between devices"
-                : "not configured on this deployment"}
-            </span>
-          </button>
+          {/* Only offered where it works. A disabled button reading "not
+              configured on this deployment" is the first thing a new player
+              saw, and it reads as unfinished, not as optional. */}
+          {googleConfigured && (
+            <button type="button" className="gate-btn" disabled={authBusy} onClick={asGoogle}>
+              CONNECT WITH GOOGLE
+              <span>your name follows you between devices</span>
+            </button>
+          )}
           {authError && <p className="gate-error" role="alert">{authError} Try again, or continue as a guest.</p>}
           <p className="gate-note">
             Your display name is the only thing that ever leaves this device, and only when

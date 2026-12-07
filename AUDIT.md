@@ -1,4 +1,4 @@
-# Audit — opened 2026-09-15, worked 2026-09-16, 09-18, 09-22 and 10-25
+# Audit — opened 2026-09-15, worked 2026-09-16, 09-18, 09-22, 10-25 and 12-07
 
 Run against the **deployed build**, not a local dev server, except where noted.
 Dependency and code checks are against the working tree.
@@ -554,6 +554,27 @@ assumed were missing were already there. The remaining distance to a
 photo-real racer is proportions and surfacing in the ten rib tables, which is
 art direction needing reference and taste, not more part types.
 
+
+---
+
+# Pass of 2026-12-07 — what a new visitor sees, before launch
+
+A pass over the live build on desktop, an upright and a sideways iPhone 13
+and a Pixel 5, with every write to production answered by the test harness
+(guest numbers, scores and race tickets never reached the database). No page
+errors and no failed requests on any of them. Five things a first-time
+visitor would have read as unfinished:
+
+| What | Fix |
+| --- | --- |
+| The sign-in gate offered "CONNECT WITH GOOGLE — not configured on this deployment", disabled | the button only renders where Google sign-in is configured |
+| Upright phone: NOS sat on top of steer-right (three pedals and two pads do not fit across 390 px) | in portrait the pedals fold into two columns, NOS over the brake |
+| Phone: the pause button sat where the speed and lap panels meet; keyboard hints (`[ESC] PAUSE`, `[SPACE] NITRO`) under the pads; the minimap under GO; the nitro bar under or against the pads | pause moves under the speed panel in portrait; hints off on touch; minimap under the position panel; the nitro bar sits above the pads upright and is narrower sideways |
+| The minimap drew a wide circuit half below its own frame, on every screen size | the panel is cropped to the circuit and the track is drawn from the same corner |
+| On a notched phone held sideways the speedometer sat under the notch (`viewport-fit: cover`) | the HUD is drawn inside the safe-area insets |
+
+The notch inset can only be checked on a real phone; Chromium's device
+emulation reports zero insets.
 
 ---
 

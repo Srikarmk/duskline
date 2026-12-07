@@ -61,6 +61,7 @@ import { Sound } from "./sound";
 import { loadSetting, loadSettings, type Settings, QUALITY, type Quality } from "../ui/settings";
 import { Input } from "../game/input";
 import { drawHud, drawToasts, drawCallout, drawCenterText, drawSpeedFx, drawFrameGrade, drawStartLights, drawReplayBar, type Toast,
+  touchLayout, safeInsets,
 } from "../game/render";
 import type { GameMode, GameResult, GameOptions, RaceStanding, CarId } from "../game/engine";
 
@@ -6304,6 +6305,16 @@ export class Game {
       drawSpeedFx(ctx, vw, vh, this.speed / MAX_SPEED, boosting, this.time);
     }
 
+    // Everything from here on is HUD, kept inside the safe area (see
+    // safeInsets). The overlays above are meant to reach the screen's edges.
+    const ins = safeInsets();
+    ctx.save();
+    ctx.translate(ins.left, ins.top);
+    this.drawHudPanels(ctx, vw - ins.left - ins.right, vh - ins.top - ins.bottom);
+    ctx.restore();
+  }
+
+  private drawHudPanels(ctx: CanvasRenderingContext2D, vw: number, vh: number) {
     // once finished, freeze the position at the placement taken at the line —
     // the car keeps coasting past it, so a live recompute would drift (e.g. creep
     // to "1st") as you roll on
@@ -6354,12 +6365,13 @@ export class Game {
     // the minimap only: an early return here would also drop the toasts, the
     // callouts and the countdown lights, which endless still uses.
     if (!this.cfg.endless) {
-      // minimap bottom-right (out of the driving sightline)
+      // minimap bottom-right (out of the driving sightline); on a phone that
+      // corner belongs to the GO pad, so it goes under the position panel
       const size = Math.round(Math.min(150, Math.max(112, vw * 0.11)));
       this.minimap.draw(
         ctx,
         vw - size - 18,
-        vh - size - 18,
+        touchLayout() ? 148 : vh - this.minimap.panelHeight(size) - 18,
         size,
         { x: this.playerRoot.position.x, z: this.playerRoot.position.z, color: "#67e8f9", heading: this.freeDrive.heading },
         this.opponents.map((o) => ({ x: o.obj.position.x, z: o.obj.position.z, color: `#${o.color.toString(16).padStart(6, "0")}` }))

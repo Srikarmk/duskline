@@ -36,6 +36,16 @@ export class Minimap {
     this.scale = 1; // set per-draw against the box size
   }
 
+  /**
+   * The panel's height for a given width. It is cropped to the circuit's own
+   * shape, so callers placing it from the bottom edge need this rather than
+   * the width.
+   */
+  panelHeight(size: number): number {
+    const pad = 14;
+    return (size - pad * 2) * (this.h / Math.max(this.w, this.h)) + pad * 2;
+  }
+
   draw(
     ctx: CanvasRenderingContext2D,
     ox: number,
@@ -48,15 +58,18 @@ export class Minimap {
     const inner = size - pad * 2;
     this.scale = inner / Math.max(this.w, this.h);
     const offX = ox + pad + (inner - this.w * this.scale) / 2;
-    const offY = oy + pad + (inner - this.h * this.scale) / 2;
+    // Not centred in a square: the panel is cropped to the circuit's height,
+    // and centring in the square drew a wide circuit half below its frame.
+    const offY = oy + pad;
     const px = (x: number) => offX + (x - this.minX) * this.scale;
     const py = (z: number) => offY + (z - this.minZ) * this.scale;
 
     // panel
     ctx.fillStyle = "rgba(11, 11, 26, 0.65)";
-    ctx.fillRect(ox, oy, size, size * (this.h / Math.max(this.w, this.h)) + pad);
+    const ph = this.panelHeight(size);
+    ctx.fillRect(ox, oy, size, ph);
     ctx.strokeStyle = "#c084fc";
-    ctx.strokeRect(ox, oy, size, size * (this.h / Math.max(this.w, this.h)) + pad);
+    ctx.strokeRect(ox, oy, size, ph);
 
     // track ribbon
     ctx.strokeStyle = "#6a6290";
